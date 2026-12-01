@@ -33,5 +33,29 @@ window.APPS = [
       "The ranking excludes tier aggregates and orders cooperatives by the selected indicator.",
       "Data are scraped from SBS financial statements, loaded to BigQuery and refreshed every day at 06:00 UTC."
     ]
+  },
+  {
+    id: "peruvian-financial-system",
+    title: "Peruvian Financial System",
+    summary:
+      "Balance sheet, income statement, loans, asset quality, funding, solvency, ratios and risk ratings of banks, financieras and other SBS-supervised entities.",
+    embed:
+      "https://lookerstudio.google.com/embed/reporting/d4f33087-4fe4-45fb-ad68-5c9330b2fbf5",
+    link: "https://lookerstudio.google.com/reporting/d4f33087-4fe4-45fb-ad68-5c9330b2fbf5",
+    height: 1040,
+    thumbnail: "assets/thumbs/peruvian-financial-system.jpg",
+    status: "live",
+    tool: "Looker Studio + BigQuery",
+    source: "SBS, Peru",
+    coverage: "Monthly, to latest month",
+    refresh: "Daily, 06:20 UTC",
+    pages: ["Balance sheet", "Income statement", "Loans", "Asset quality", "Funding", "Operations & market", "Solvency", "Ratios", "Risk ratings"],
+    topics: ["Finance", "Banking", "Peru"],
+    notes: [
+      "Amounts in millions of soles (S/ millions); rates and ratios in %.",
+      "Net income trend is annualized as value × 12 / month.",
+      "Ratios correspond to the previous month, as published by the SBS.",
+      "Data are scraped from SBS reports in Google Drive, loaded to BigQuery and refreshed every day at 06:20 UTC."
+    ]
   }
 ];
