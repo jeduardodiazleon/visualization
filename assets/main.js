@@ -8,7 +8,7 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function href(app) { return "viewer.html?app=" + encodeURIComponent(app.id); }
+  function href(app) { return app.page ? app.page : "viewer.html?app=" + encodeURIComponent(app.id); }
   function isLive(app) { return app.status !== "draft"; }
 
   /* ---------- Home ---------- */

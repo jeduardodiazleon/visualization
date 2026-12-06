@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spain financial stability radar</title>
+  <meta name="description" content="Monitor of financial stability risks in Spain: banks, credit quality, household and corporate debt, credit cycle, housing and stress scenarios, with data from the Banco de España and the ECB.">
+  <meta name="theme-color" content="#dce6df">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --paper: #e6ede8;
+      --sheet: #ffffff;
+      --ink: #1c2a24;
+      --ink-2: #43544c;
+      --ink-3: #66756d;
+      --rule: #c5d2c9;
+      --rule-2: #e3eae5;
+      --green: #1f5c45;
+      --focus: #7fb8d8;
+      --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+      --muted-line: #b4c0b8;
+      --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+      --zone-low: #e4f1e7; --zone-mid: #fbf0d4; --zone-high: #f9dcdc;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+      --page: 1220px;
+      --gutter: clamp(18px, 4vw, 48px);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+    .wrap { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* top bar, shared with the rest of the site */
+    .topbar { background: #dce6df; border-bottom: 1px solid var(--rule); }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
+    .who { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--serif); font-size: 19px; font-weight: 500; }
+    .topbar nav { display: flex; align-items: center; gap: 20px; font-size: 15px; }
+    .topbar nav a { text-decoration: none; color: var(--ink-2); }
+    .topbar nav a:hover { color: var(--green); }
+    .lang { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; background: #eef3f0; }
+    .lang button { font: 600 13px var(--sans); border: 0; background: none; color: var(--ink-2); padding: 6px 12px; cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--green); color: #fff; }
+
+    /* intro */
+    .intro { padding: clamp(28px, 4vw, 48px) 0 20px; }
+    .crumb { font-size: 14px; color: var(--ink-3); margin: 0 0 10px; }
+    .crumb a { color: var(--ink-2); }
+    h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 5vw, 56px); line-height: 1.05; margin: 0 0 14px; letter-spacing: -0.01em; max-width: 18ch; }
+    .lede { font-size: 18px; color: var(--ink-2); max-width: 62ch; margin: 0; }
+    .verdict { margin: 22px 0 0; font-family: var(--serif); font-size: clamp(21px, 2.4vw, 27px); line-height: 1.3; max-width: 46ch; }
+    .verdict b { font-weight: 600; }
+    .stamp { margin-top: 10px; font-size: 14px; color: var(--ink-3); }
+    .demo { margin-top: 16px; display: none; padding: 10px 14px; border-left: 4px solid var(--warning); background: #fff7e2; font-size: 15px; max-width: 70ch; }
+
+    /* section nav */
+    .secnav { position: sticky; top: 0; z-index: 10; background: rgba(230, 237, 232, .94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
+    .secnav ul { list-style: none; margin: 0 auto; padding: 0 var(--gutter); max-width: var(--page); display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .secnav a { display: block; white-space: nowrap; padding: 13px 10px 11px; font-size: 14px; text-decoration: none; color: var(--ink-2); border-bottom: 2px solid transparent; }
+    .secnav a:hover { color: var(--green); }
+    .secnav a.on { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
+
+    section { padding: clamp(36px, 5vw, 60px) 0 8px; }
+    h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(27px, 3.2vw, 36px); line-height: 1.15; margin: 0 0 8px; }
+    .deck { margin: 0 0 22px; color: var(--ink-2); max-width: 70ch; }
+    .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
+    .panel { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 10px; padding: 18px 18px 10px; min-width: 0; }
+    .panel.wide { grid-column: 1 / -1; }
+    .panel h3 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
+    .panel .sub { font-size: 14px; color: var(--ink-3); margin: 0 0 8px; }
+    .chart { width: 100%; height: 320px; }
+    .chart.tall { height: 400px; }
+    .note { font-size: 13px; color: var(--ink-3); margin: 6px 0 8px; }
+
+    /* radar board: the centrepiece */
+    .board { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 12px; overflow: hidden; }
+    .board-head, .row { display: grid; grid-template-columns: minmax(170px, 1.5fr) 110px minmax(180px, 2.2fr) 92px 108px; gap: 14px; align-items: center; padding: 0 18px; }
+    .board-head { font-size: 13px; color: var(--ink-3); padding-top: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule-2); }
+    .board-head .scale { display: flex; justify-content: space-between; }
+    .group { font-family: var(--serif); font-size: 18px; padding: 16px 18px 4px; color: var(--ink); }
+    .row { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 54px; border-top: 1px solid var(--rule-2); }
+    .group + .row { border-top: 0; }
+    .row:hover { background: #f4f8f5; }
+    .row[aria-pressed="true"] { background: #edf4ef; box-shadow: inset 3px 0 0 var(--green); }
+    .row .name { font-weight: 500; line-height: 1.25; }
+    .row .name small { display: block; font-weight: 400; color: var(--ink-3); font-size: 13px; }
+    .row .val { text-align: right; font-size: 17px; font-weight: 600; }
+    .row .val small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+    .track { position: relative; height: 14px; border-radius: 7px; display: flex; overflow: visible; }
+    .track span { height: 100%; }
+    .track .z1 { width: 50%; background: var(--zone-low); border-radius: 7px 0 0 7px; }
+    .track .z2 { width: 30%; background: var(--zone-mid); }
+    .track .z3 { width: 20%; background: var(--zone-high); border-radius: 0 7px 7px 0; }
+    .track i { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(28, 42, 36, .25); }
+    .track b { position: absolute; top: -18px; font-size: 12px; font-weight: 600; transform: translateX(-50%); color: var(--ink-2); }
+    .chg { text-align: right; font-size: 14px; color: var(--ink-2); }
+    .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+    .badge svg { flex: none; }
+    .spark { display: none; }
+    .detail { border-top: 1px solid var(--rule); padding: 18px 18px 8px; background: #fbfcfb; }
+    .detail h3 { font-family: var(--serif); font-weight: 500; font-size: 21px; margin: 0; }
+    .detail .sub { color: var(--ink-3); font-size: 14px; margin: 2px 0 6px; }
+    @media (max-width: 760px) {
+      .board-head { display: none; }
+      .row { grid-template-columns: 1fr auto; grid-template-areas: "name val" "track track" "chg badge"; row-gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+      .row .name { grid-area: name; } .row .val { grid-area: val; } .row .track { grid-area: track; margin-top: 16px; }
+      .row .chg { grid-area: chg; text-align: left; } .row .badge { grid-area: badge; justify-self: end; }
+      .topbar nav a.hide-sm { display: none; }
+    }
+
+    /* controls */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+    .chips button { font: 500 14px var(--sans); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink-2); cursor: pointer; }
+    .chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* simulator */
+    .sim { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 18px; }
+    @media (max-width: 860px) { .sim { grid-template-columns: 1fr; } }
+    .controls { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+    .controls h3 { margin: 0; font-size: 16px; }
+    .ctl label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
+    .ctl output { font-weight: 600; }
+    .ctl input[type=range] { width: 100%; accent-color: var(--s2); margin: 8px 0 0; }
+    .ctl .hint { font-size: 12px; color: var(--ink-3); display: flex; justify-content: space-between; }
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .presets button { font: 500 13px var(--sans); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--rule); background: #f4f8f5; cursor: pointer; }
+    .result { border-top: 1px solid var(--rule-2); padding-top: 14px; }
+    .result .big { font-family: var(--serif); font-size: 40px; line-height: 1; }
+    .result p { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rule-2); }
+    th { font-weight: 600; color: var(--ink-2); }
+    td.r, th.r { text-align: right; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; font-weight: 600; font-size: 15px; padding: 6px 0; }
+
+    /* methodology */
+    .method { display: grid; gap: 22px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+    .method h3 { font-family: var(--serif); font-weight: 500; font-size: 20px; margin: 0 0 6px; }
+    .method p { margin: 0 0 10px; color: var(--ink-2); font-size: 15px; }
+    footer { margin-top: 56px; border-top: 1px solid var(--rule); padding: 22px 0 40px; font-size: 14px; color: var(--ink-3); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .error { padding: 24px; background: var(--sheet); border-radius: 10px; border-left: 4px solid var(--critical); }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="who" href="../"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="16" fill="#1f5c45"/><rect x="9" y="16" width="3.6" height="8" rx="1" fill="#e3eee8"/><rect x="14.2" y="11" width="3.6" height="13" rx="1" fill="#ffffff"/><rect x="19.4" y="7.5" width="3.6" height="16.5" rx="1" fill="#9fd0e8"/></svg><span>José Eduardo Díaz León</span></a>
+      <nav aria-label="Main">
+        <a class="hide-sm" href="../" data-t="navViz"></a>
+        <a class="hide-sm" href="https://jeduardodiazleon.github.io/research/" data-t="navResearch"></a>
+        <div class="lang" role="group" aria-label="Language / Idioma">
+          <button type="button" data-lang="es" aria-pressed="false">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="intro">
+    <div class="wrap">
+      <p class="crumb"><a href="../" data-t="navViz"></a> / <span data-t="crumb"></span></p>
+      <h1 data-t="title"></h1>
+      <p class="lede" data-t="lede"></p>
+      <p class="verdict" id="verdict"></p>
+      <p class="stamp" id="stamp"></p>
+      <p class="demo" id="demo" data-t="demo"></p>
+    </div>
+  </div>
+
+  <nav class="secnav" aria-label="Sections"><ul id="secnav"></ul></nav>
+
+  <main id="main">
+    <section id="radar">
+      <div class="wrap">
+        <h2 data-t="radarH"></h2>
+        <p class="deck" data-t="radarDeck"></p>
+        <div class="board" id="board"></div>
+      </div>
+    </section>
+
+    <section id="banks">
+      <div class="wrap">
+        <h2 data-t="banksH"></h2>
+        <p class="deck" data-t="banksDeck"></p>
+        <div class="chips" id="bankChips" role="group"></div>
+        <div class="grid">
+          <div class="panel"><h3 id="bankTitle"></h3><p class="sub" id="bankSub"></p><div class="chart" id="cBank"></div></div>
+          <div class="panel"><h3 id="rankTitle"></h3><p class="sub" id="rankSub"></p><div class="chart" id="cRank"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="credit">
+      <div class="wrap">
+        <h2 data-t="creditH"></h2>
+        <p class="deck" data-t="creditDeck"></p>
+        <div class="grid">
+          <div class="panel wide"><h3 data-t="nplTotalH"></h3><p class="sub" data-t="nplTotalSub"></p><div class="chart" id="cNpl"></div></div>
+          <div class="panel"><h3 data-t="nplPurposeH"></h3><p class="sub" data-t="nplPurposeSub"></p><div class="chart" id="cPurpose"></div></div>
+          <div class="panel"><h3 data-t="nplSectorH"></h3><p class="sub" data-t="nplSectorSub"></p><div class="chart tall" id="cSector"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="debt">
+      <div class="wrap">
+        <h2 data-t="debtH"></h2>
+        <p class="deck" data-t="debtDeck"></p>
+        <div class="grid">
+          <div class="panel"><h3 data-t="debtGdpH"></h3><p class="sub" data-t="debtGdpSub"></p><div class="chart" id="cDebt"></div></div>
+          <div class="panel"><h3 data-t="credGrowthH"></h3><p class="sub" data-t="credGrowthSub"></p><div class="chart" id="cGrowth"></div></div>
+          <div class="panel wide"><h3 data-t="ratesH"></h3><p class="sub" data-t="ratesSub"></p><div class="chart" id="cRates"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cycle">
+      <div class="wrap">
+        <h2 data-t="cycleH"></h2>
+        <p class="deck" data-t="cycleDeck"></p>
+        <div class="grid">
+          <div class="panel"><h3 data-t="ratioH"></h3><p class="sub" data-t="ratioSub"></p><div class="chart" id="cRatio"></div></div>
+          <div class="panel"><h3 data-t="gapH"></h3><p class="sub" data-t="gapSub"></p><div class="chart" id="cGap"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="housing">
+      <div class="wrap">
+        <h2 data-t="housingH"></h2>
+        <p class="deck" data-t="housingDeck"></p>
+        <div class="grid">
+          <div class="panel"><h3 data-t="hpH"></h3><p class="sub" data-t="hpSub"></p><div class="chart" id="cHp"></div></div>
+          <div class="panel"><h3 data-t="regionH"></h3><p class="sub" id="regionSub"></p><div class="chart tall" id="cRegion"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stress">
+      <div class="wrap">
+        <h2 data-t="stressH"></h2>
+        <p class="deck" data-t="stressDeck"></p>
+        <div class="sim">
+          <div class="controls">
+            <h3 data-t="simH"></h3>
+            <div class="presets" id="presets"></div>
+            <div class="ctl"><label for="sParo"><span data-t="shParo"></span><output id="oParo" class="num"></output></label><input type="range" id="sParo" min="0" max="12" step="0.5" value="3"><div class="hint num"><span>0</span><span>+12 pp</span></div></div>
+            <div class="ctl"><label for="sTipo"><span data-t="shTipo"></span><output id="oTipo" class="num"></output></label><input type="range" id="sTipo" min="-2" max="4" step="0.25" value="1.5"><div class="hint num"><span>−200 bp</span><span>+400 bp</span></div></div>
+            <div class="ctl"><label for="sPib"><span data-t="shPib"></span><output id="oPib" class="num"></output></label><input type="range" id="sPib" min="-10" max="2" step="0.5" value="-3"><div class="hint num"><span>−10 pp</span><span>+2 pp</span></div></div>
+            <div class="result" aria-live="polite"><div class="big num" id="simBig"></div><p id="simTxt"></p></div>
+          </div>
+          <div class="panel"><h3 data-t="projH"></h3><p class="sub" data-t="projSub"></p><div class="chart tall" id="cStress"></div>
+            <details><summary data-t="coefH"></summary><div id="coefTable"></div><p class="note" id="coefNote"></p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="method">
+      <div class="wrap">
+        <h2 data-t="methodH"></h2>
+        <div class="method" id="methodBody"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="year"></span> José Eduardo Díaz León</span>
+      <span data-t="footSrc"></span>
+    </div>
+  </footer>
+
+<script>
+/*
+  Fuente de datos. La página lee datos_web.json directamente de Google Drive, así que basta
+  con volver a correr Main_Estadisticas.py: no hay que copiar nada al sitio.
+  Drive solo permite leer archivos desde otra web a través de su API, con una clave de API
+  (gratuita, restringida a este sitio y a la API de Drive). Si la clave falta o falla,
+  la página usa la copia local datos_web.json, si existe.
+*/
+window.RADAR_CONFIG = {
+  driveFileId: "1NhaF4ZakbVHQ3xdsuD375LynoO66eGag",
+  driveApiKey: "AIzaSyB_HlNlSniKPn1g8cZLM5fKtnJ7lfADB1o"
+};
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------ text */
+  var T = {
+    es: {
+      navViz: "Visualizadores", navResearch: "Investigación",
+      crumb: "Radar de estabilidad financiera de España",
+      title: "Radar de estabilidad financiera de España",
+      lede: "Dónde se acumulan hoy los riesgos para el sistema financiero español: bancos, calidad del crédito, endeudamiento, ciclo crediticio y vivienda, con datos públicos del Banco de España y del BCE.",
+      demo: "Vista previa con datos de prueba: las cifras no son reales.",
+      stamp: "Datos actualizados el {d}. Último dato de cada serie en su gráfico.",
+      verdictNone: "Ninguno de los {n} indicadores clave está en zona de riesgo alto; {m} están en zona media.",
+      verdictSome: "{k} de {n} indicadores clave están en zona de riesgo alto: {list}.",
+      sec: { radar: "Radar", banks: "Bancos frente a Europa", credit: "Calidad del crédito", debt: "Hogares y empresas", cycle: "Ciclo de crédito", housing: "Vivienda", stress: "Escenarios", method: "Metodología" },
+      radarH: "El radar",
+      radarDeck: "Cada barra sitúa el último dato frente a toda su historia desde 2003. A la derecha está la parte de la historia en la que el indicador señalaba más riesgo. Pulsa una fila para ver la serie completa.",
+      colInd: "Indicador", colVal: "Último dato", colPct: "Percentil de riesgo frente a su historia", colChg: "Cambio en 12 meses", colLvl: "Nivel",
+      low: "Bajo", mid: "Medio", high: "Alto",
+      pctOf: "percentil {p}",
+      detailSub: "{src}. Media histórica desde {from}: {mean}. Mínimo {min}, máximo {max}.",
+      mean: "Media histórica",
+      banksH: "Bancos españoles frente a Europa",
+      banksDeck: "Solvencia, calidad de activos, rentabilidad y liquidez del conjunto de bancos de cada país, según los datos bancarios consolidados del BCE.",
+      rankH: "Último dato por país", higherBetter: "Más alto es mejor.", higherWorse: "Más alto es peor.",
+      creditH: "Calidad del crédito",
+      creditDeck: "La morosidad de los préstamos al sector privado, en conjunto y por finalidad y sector de actividad.",
+      nplTotalH: "Tasa de morosidad del crédito al sector privado", nplTotalSub: "Préstamos dudosos sobre el total, en %. Mensual.",
+      nplPurposeH: "Morosidad por finalidad", nplPurposeSub: "En %. Trimestral.",
+      nplSectorH: "Morosidad por sector: hoy frente a su máximo", nplSectorSub: "En %. Último dato trimestral y máximo desde 1999.",
+      latest: "Último dato", peak: "Máximo histórico",
+      debtH: "Endeudamiento de hogares y empresas",
+      debtDeck: "Cuánto deben los hogares y las empresas en relación con el tamaño de la economía, a qué ritmo crece su crédito y cuánto les cuesta.",
+      debtGdpH: "Deuda en % del PIB", debtGdpSub: "Préstamos y valores de deuda; PIB acumulado de cuatro trimestres.",
+      credGrowthH: "Crecimiento de la financiación", credGrowthSub: "Tasa de variación interanual, en %.",
+      ratesH: "Tipos de interés de los préstamos nuevos", ratesSub: "TAE de nuevas operaciones y Euríbor a 12 meses, en %.",
+      cycleH: "Ciclo de crédito",
+      cycleDeck: "La brecha de crédito sobre PIB mide si el crédito crece por encima de su tendencia de largo plazo. Es la referencia de Basilea III para el colchón de capital anticíclico.",
+      ratioH: "Crédito al sector privado en % del PIB", ratioSub: "Ratio observado y tendencia (filtro HP unilateral, λ = 400.000).",
+      gapH: "Brecha de crédito sobre PIB", gapSub: "Puntos porcentuales. Las líneas marcan los umbrales de Basilea (2 y 10 pp).",
+      housingH: "Vivienda",
+      housingDeck: "Cómo evolucionan los precios de la vivienda en España y en cada comunidad autónoma, según el BCE.",
+      hpH: "Precio de la vivienda en España", hpSub: "Tasa de variación interanual, en %. Trimestral.",
+      regionH: "Precio de la vivienda por comunidad autónoma", regionSub: "Tasa de variación interanual en {d}, en %.",
+      spain: "España",
+      stressH: "Escenarios de morosidad",
+      stressDeck: "Un modelo satélite estima cómo responde la morosidad al paro, a los tipos de interés y al PIB. Con él se proyectan tres escenarios a dos años, y puedes construir el tuyo.",
+      simH: "Tu escenario",
+      shParo: "Subida del paro", shTipo: "Cambio del Euríbor", shPib: "Cambio del crecimiento del PIB",
+      presetBase: "Base", presetAdv: "Adverso", presetSev: "Severo",
+      simTxt: "Morosidad estimada en {q}, frente al {now} actual. Los choques se aplican de forma gradual durante un año.",
+      projH: "Proyección de la tasa de morosidad", projSub: "En %. Datos observados (media trimestral) y escenarios a 8 trimestres.",
+      observed: "Observado", scBase: "Base", scAdv: "Adverso", scSev: "Severo", scYours: "Tu escenario",
+      coefH: "Coeficientes del modelo",
+      coefCols: ["Variable", "Coeficiente", "Error est. (HAC)", "t", "p"],
+      coefNote: "MCO trimestral con errores estándar de Newey-West. Muestra {s}, {n} observaciones, R² = {r2}. Modelo ilustrativo, no una prueba de resistencia.",
+      methodH: "Metodología y fuentes",
+      method: [
+        ["Fuentes", "Banco de España: API de series estadísticas (crédito, morosidad, financiación, tipos de interés, PIB, paro). BCE: datos bancarios consolidados (CBD2) para la comparación europea y precios de la vivienda (RESR) por comunidad autónoma. Descarga y cálculo con un programa en Python que se ejecuta periódicamente."],
+        ["Percentil de riesgo", "Para cada indicador clave se compara el último dato con todos los datos desde 2003, orientados para que un valor más alto signifique siempre más riesgo (por ejemplo, un CET1 bajo es riesgo alto). Percentil por debajo de 50: nivel bajo; entre 50 y 80: medio; por encima de 80: alto."],
+        ["Brecha de crédito", "Crédito a hogares y empresas no financieras sobre el PIB acumulado de cuatro trimestres. La tendencia se estima con un filtro de Hodrick-Prescott unilateral (λ = 400.000) que solo usa información disponible en cada momento, con un mínimo de diez años, como recomienda el Comité de Basilea."],
+        ["Modelo de morosidad", "Regresión trimestral de la variación del logit de la tasa de morosidad sobre su propio retardo, la variación del paro, la variación del Euríbor y el crecimiento del PIB. El logit mantiene las proyecciones entre 0 y 100 %. Es un modelo parsimonioso con fines ilustrativos."],
+        ["Advertencias", "Los datos bancarios del BCE son agregados por país y pueden revisarse. La comparación europea omite los países sin dato. Este visualizador es un proyecto personal y no representa la opinión de ninguna institución."]
+      ],
+      footSrc: "Fuentes: Banco de España y Banco Central Europeo.",
+      loadErr: "No se pudieron cargar los datos (datos_web.json)."
+    },
+    en: {
+      navViz: "Visualizers", navResearch: "Research",
+      crumb: "Spain financial stability radar",
+      title: "Spain financial stability radar",
+      lede: "Where risks to the Spanish financial system are building up today: banks, credit quality, indebtedness, the credit cycle and housing, with public data from the Banco de España and the ECB.",
+      demo: "Preview with test data: the figures are not real.",
+      stamp: "Data updated on {d}. Each chart shows the latest observation of its series.",
+      verdictNone: "None of the {n} key indicators is in the high-risk zone; {m} are in the medium zone.",
+      verdictSome: "{k} of {n} key indicators are in the high-risk zone: {list}.",
+      sec: { radar: "Radar", banks: "Banks vs Europe", credit: "Credit quality", debt: "Households & firms", cycle: "Credit cycle", housing: "Housing", stress: "Scenarios", method: "Methodology" },
+      radarH: "The radar",
+      radarDeck: "Each bar places the latest value against its whole history since 2003. The right-hand end is the part of history when the indicator signalled the most risk. Select a row to see the full series.",
+      colInd: "Indicator", colVal: "Latest", colPct: "Risk percentile against its own history", colChg: "12-month change", colLvl: "Level",
+      low: "Low", mid: "Medium", high: "High",
+      pctOf: "percentile {p}",
+      detailSub: "{src}. Historical mean since {from}: {mean}. Minimum {min}, maximum {max}.",
+      mean: "Historical mean",
+      banksH: "Spanish banks vs Europe",
+      banksDeck: "Solvency, asset quality, profitability and liquidity of each country's banking sector, from the ECB consolidated banking data.",
+      rankH: "Latest value by country", higherBetter: "Higher is better.", higherWorse: "Higher is worse.",
+      creditH: "Credit quality",
+      creditDeck: "Non-performing loans to the private sector, overall and by purpose and industry.",
+      nplTotalH: "Non-performing loan ratio, private sector", nplTotalSub: "Doubtful loans over total loans, %. Monthly.",
+      nplPurposeH: "NPL ratio by loan purpose", nplPurposeSub: "%. Quarterly.",
+      nplSectorH: "NPL ratio by industry: today vs its peak", nplSectorSub: "%. Latest quarter and maximum since 1999.",
+      latest: "Latest", peak: "Historical peak",
+      debtH: "Household and corporate debt",
+      debtDeck: "How much households and firms owe relative to the size of the economy, how fast their credit is growing and what it costs them.",
+      debtGdpH: "Debt as % of GDP", debtGdpSub: "Loans and debt securities; four-quarter GDP.",
+      credGrowthH: "Growth of financing", credGrowthSub: "Year-on-year growth, %.",
+      ratesH: "Interest rates on new loans", ratesSub: "APR on new business and 12-month Euribor, %.",
+      cycleH: "Credit cycle",
+      cycleDeck: "The credit-to-GDP gap measures whether credit is growing faster than its long-run trend. It is the Basel III reference for the countercyclical capital buffer.",
+      ratioH: "Private-sector credit as % of GDP", ratioSub: "Observed ratio and trend (one-sided HP filter, λ = 400,000).",
+      gapH: "Credit-to-GDP gap", gapSub: "Percentage points. Lines mark the Basel thresholds (2 and 10 pp).",
+      housingH: "Housing",
+      housingDeck: "How house prices are moving in Spain and in each region, according to the ECB.",
+      hpH: "House prices in Spain", hpSub: "Year-on-year growth, %. Quarterly.",
+      regionH: "House prices by region", regionSub: "Year-on-year growth in {d}, %.",
+      spain: "Spain",
+      stressH: "NPL scenarios",
+      stressDeck: "A satellite model estimates how the NPL ratio responds to unemployment, interest rates and GDP. It projects three two-year scenarios, and you can build your own.",
+      simH: "Your scenario",
+      shParo: "Rise in unemployment", shTipo: "Change in Euribor", shPib: "Change in GDP growth",
+      presetBase: "Baseline", presetAdv: "Adverse", presetSev: "Severe",
+      simTxt: "Estimated NPL ratio in {q}, against {now} today. Shocks phase in gradually over one year.",
+      projH: "NPL ratio projection", projSub: "%. Observed data (quarterly average) and 8-quarter scenarios.",
+      observed: "Observed", scBase: "Baseline", scAdv: "Adverse", scSev: "Severe", scYours: "Your scenario",
+      coefH: "Model coefficients",
+      coefCols: ["Variable", "Coefficient", "Std. error (HAC)", "t", "p"],
+      coefNote: "Quarterly OLS with Newey-West standard errors. Sample {s}, {n} observations, R² = {r2}. Illustrative model, not a stress test.",
+      methodH: "Methodology and sources",
+      method: [
+        ["Sources", "Banco de España: statistical series API (credit, NPLs, financing, interest rates, GDP, unemployment). ECB: consolidated banking data (CBD2) for the European comparison and residential property prices (RESR) by region. Downloaded and computed by a Python program that runs periodically."],
+        ["Risk percentile", "For each key indicator the latest value is compared with all values since 2003, oriented so that a higher value always means more risk (a low CET1 ratio, for example, is high risk). Below the 50th percentile: low; 50 to 80: medium; above 80: high."],
+        ["Credit gap", "Credit to households and non-financial corporations over four-quarter GDP. The trend is a one-sided Hodrick-Prescott filter (λ = 400,000) that only uses information available at each point in time, with a minimum of ten years, as recommended by the Basel Committee."],
+        ["NPL model", "Quarterly regression of the change in the logit of the NPL ratio on its own lag, the change in unemployment, the change in Euribor and GDP growth. The logit keeps projections between 0 and 100%. A parsimonious model for illustration."],
+        ["Caveats", "ECB banking data are country aggregates and may be revised. The European comparison leaves out countries without data. This visualizer is a personal project and does not represent the views of any institution."]
+      ],
+      footSrc: "Sources: Banco de España and European Central Bank.",
+      loadErr: "The data could not be loaded (datos_web.json)."
+    }
+  };
+
+  var C = { s1: "#257de0", s2: "#f47230", s3: "#00b894", s4: "#f2a600", muted: "#b4c0b8", ink: "#1c2a24", ink2: "#43544c", ink3: "#66756d",
+            grid: "#e7ece9", good: "#0aac23", warning: "#fbb315", critical: "#dc3c3d",
+            ord1: "#84b9f3", ord2: "#257de0", ord3: "#0e3d7e", pos: "#ec4647", neg: "#257de0" };
+  var MODULE_ORDER = ["credito", "banca", "hogares", "empresas", "macroprudencial", "regional"];
+  var EU_AREAS = ["ES", "U2", "DE", "FR", "IT", "PT", "NL"];
+  var BANK_IND = ["cet1", "tier1", "npl_ue", "cobertura", "roe", "roa", "eficiencia", "ltd", "lcr"];
+  var SECTORS = ["morosidad_agricultura", "morosidad_industria", "morosidad_construccion", "morosidad_comercio", "morosidad_hosteleria",
+                 "morosidad_transporte", "morosidad_inmobiliarias", "morosidad_otros_servicios"];
+
+  var D, DIM = {}, AREA = {}, lang = "en", charts = {}, state = { bank: "cet1", radar: null };
+
+  /* --------------------------------------------------------------- helpers */
+  function t(k) { return T[lang][k]; }
+  function fill(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k] != null ? o[k] : ""; }); }
+  function nf(v, dec) {
+    if (v == null || isNaN(v)) return "–";
+    return new Intl.NumberFormat(lang === "es" ? "es-ES" : "en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v);
+  }
+  function signed(v, dec) { return (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), dec); }
+  function decOf(id) { return id === "roa" ? 2 : 1; }
+  function series(id, area) { return (D.series[id + "|" + (area || "ES")] || []).map(function (p) { return [p[0], p[1]]; }); }
+  function name(id) { var d = DIM[id]; return d ? d["nombre_" + lang] : id; }
+  function unit(id) { var d = DIM[id]; return d ? d["unidad_" + lang] : ""; }
+  function areaName(a) { var r = AREA[a]; return r ? r["nombre_" + lang] : a; }
+  function ms(s) { return Date.parse(s + "T00:00:00Z"); }
+  var MES = { es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+              en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] };
+  function period(s, freq) {
+    var y = +s.slice(0, 4), m = +s.slice(5, 7);
+    if (freq === "T") return (lang === "es" ? "T" : "Q") + Math.ceil(m / 3) + " " + y;
+    return MES[lang][m - 1] + " " + y;
+  }
+  function freqOf(id) { var d = DIM[id]; return d ? d.frecuencia : "M"; }
+  function longDate(s) {
+    var d = new Date(s.replace(" ", "T"));
+    return d.toLocaleDateString(lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  }
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* ----------------------------------------------------------- chart base */
+  function base(opts) {
+    opts = opts || {};
+    return {
+      animation: false,
+      textStyle: { fontFamily: "Public Sans, Helvetica Neue, Arial, sans-serif", color: C.ink2 },
+      grid: { left: 8, right: opts.right || 20, top: opts.legend === false ? 16 : 44, bottom: 8, containLabel: true },
+      legend: opts.legend === false ? undefined : { type: "scroll", top: 0, left: 0, right: 0, icon: "roundRect", itemWidth: 14, itemHeight: 4, textStyle: { color: C.ink2, fontSize: 13 } },
+      tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#d4ddd7", textStyle: { color: C.ink, fontSize: 13 },
+                 axisPointer: { type: "line", lineStyle: { color: "#9aa8a0" } } }
+    };
+  }
+  function timeAxis() {
+    return { type: "time", axisLine: { lineStyle: { color: "#9aa8a0" } }, axisTick: { show: false }, splitLine: { show: false },
+             axisLabel: { color: C.ink3, fontSize: 12, hideOverlap: true, formatter: function (v) { return String(new Date(v).getUTCFullYear()); } } };
+  }
+  function valAxis(u, extra) {
+    return Object.assign({ type: "value", scale: true, splitLine: { lineStyle: { color: C.grid } }, axisLabel: { color: C.ink3, fontSize: 12,
+             formatter: function (v) { return nf(v, Math.abs(v) < 10 && v % 1 ? 1 : 0); } } }, extra || {});
+  }
+  function lineTooltip(freq, dec, u) {
+    return function (ps) {
+      if (!ps.length) return "";
+      var d = new Date(ps[0].value[0]).toISOString().slice(0, 10);
+      return "<b>" + period(d, freq) + "</b><br>" + ps.filter(function (p) { return p.value[1] != null; }).map(function (p) {
+        return p.marker + esc(p.seriesName) + ": <b>" + nf(p.value[1], dec) + "</b>" + (u ? " " + esc(u) : "");
+      }).join("<br>");
+    };
+  }
+  function line(nameS, data, color, o) {
+    o = o || {};
+    return { type: "line", name: nameS, data: data.map(function (p) { return [ms(p[0]), p[1]]; }), showSymbol: false, symbolSize: 8,
+             lineStyle: { width: o.width || 2, color: color, type: o.dash || "solid" }, itemStyle: { color: color }, z: o.z || 2,
+             emphasis: { focus: o.focus ? "series" : "none", lineStyle: { width: (o.width || 2) + 1 } }, markLine: o.markLine,
+             endLabel: o.endLabel ? { show: true, formatter: o.endLabel, color: C.ink2, fontSize: 12 } : undefined, connectNulls: true };
+  }
+  function zeroLine() { return { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#8c9a92", width: 1, type: "solid" }, data: [{ yAxis: 0 }] }; }
+  function draw(id, option) {
+    var node = el(id); if (!node) return;
+    if (charts[id]) charts[id].dispose();
+    charts[id] = echarts.init(node, null, { renderer: "svg" });
+    charts[id].setOption(option);
+  }
+  function simpleLines(id, defs, opts) {
+    opts = opts || {};
+    var o = base(opts);
+    o.xAxis = timeAxis();
+    o.yAxis = valAxis(opts.unit, opts.yExtra);
+    o.tooltip.formatter = lineTooltip(opts.freq || "M", opts.dec == null ? 1 : opts.dec, opts.unit);
+    o.series = defs.map(function (d, i) {
+      var s = line(d.name, d.data, d.color, d);
+      if (i === 0 && opts.zero) s.markLine = zeroLine();
+      return s;
+    });
+    if (opts.zoomFrom) o.dataZoom = [{ type: "inside", startValue: ms(opts.zoomFrom) }];
+    draw(id, o);
+  }
+
+  /* --------------------------------------------------------------- radar */
+  var LVL = { bajo: { k: "low", c: C.good }, medio: { k: "mid", c: C.warning }, alto: { k: "high", c: C.critical } };
+  function badge(nivel) {
+    var l = LVL[nivel] || LVL.bajo, ic;
+    if (l.k === "low") ic = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" fill="' + l.c + '"/></svg>';
+    else if (l.k === "mid") ic = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.8" y="1.8" width="8.4" height="8.4" transform="rotate(45 6 6)" fill="' + l.c + '"/></svg>';
+    else ic = '<svg width="13" height="12" viewBox="0 0 13 12" aria-hidden="true"><path d="M6.5 0.5 12.5 11.5H0.5Z" fill="' + l.c + '"/></svg>';
+    return '<span class="badge">' + ic + t(l.k) + "</span>";
+  }
+  function renderRadar() {
+    var rows = D.radar.slice().sort(function (a, b) {
+      var ma = MODULE_ORDER.indexOf(DIM[a.indicador_id].modulo), mb = MODULE_ORDER.indexOf(DIM[b.indicador_id].modulo);
+      return ma - mb || b.percentil_riesgo - a.percentil_riesgo;
+    });
+    if (!state.radar) state.radar = D.radar.slice().sort(function (a, b) { return b.percentil_riesgo - a.percentil_riesgo; })[0].indicador_id;
+    var h = '<div class="board-head" aria-hidden="true"><span>' + t("colInd") + '</span><span style="text-align:right">' + t("colVal") +
+            '</span><span class="scale"><span>0</span><span>' + t("colPct") + '</span><span>100</span></span><span style="text-align:right">' +
+            t("colChg") + "</span><span>" + t("colLvl") + "</span></div>";
+    var mod = null;
+    rows.forEach(function (r) {
+      var d = DIM[r.indicador_id], dec = decOf(r.indicador_id), u = unit(r.indicador_id);
+      if (d.modulo !== mod) { mod = d.modulo; h += '<div class="group">' + esc(d["modulo_" + lang]) + "</div>"; }
+      var p = Math.max(0, Math.min(100, r.percentil_riesgo)), col = (LVL[r.nivel] || LVL.bajo).c;
+      var label = name(r.indicador_id) + ", " + nf(r.valor, dec) + " " + u + ", " + fill(t("pctOf"), { p: nf(p, 0) }) + ", " + t((LVL[r.nivel] || LVL.bajo).k);
+      h += '<button type="button" class="row" data-id="' + r.indicador_id + '" aria-pressed="' + (state.radar === r.indicador_id) + '" aria-label="' + esc(label) + '">' +
+           '<span class="name">' + esc(name(r.indicador_id)) + "<small>" + period(r.fecha_ultimo_dato, d.frecuencia) + "</small></span>" +
+           '<span class="val num">' + nf(r.valor, dec) + "<small>" + esc(u) + "</small></span>" +
+           '<span class="track" aria-hidden="true"><span class="z1"></span><span class="z2"></span><span class="z3"></span>' +
+           '<b class="num" style="left:' + p + '%">' + nf(p, 0) + '</b><i style="left:' + p + "%;background:" + col + '"></i></span>' +
+           '<span class="chg num">' + (r.variacion_12m == null ? "–" : signed(r.variacion_12m, dec)) + "</span>" + badge(r.nivel) + "</button>";
+    });
+    h += '<div class="detail" id="detail"><h3 id="dTitle"></h3><p class="sub" id="dSub"></p><div class="chart" id="cDetail"></div></div>';
+    el("board").innerHTML = h;
+    el("board").querySelectorAll(".row").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.radar = b.dataset.id;
+        el("board").querySelectorAll(".row").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+        renderDetail();
+      });
+    });
+    renderDetail();
+  }
+  function renderDetail() {
+    var id = state.radar, r = D.radar.filter(function (x) { return x.indicador_id === id; })[0], d = DIM[id], dec = decOf(id);
+    el("dTitle").textContent = name(id) + " (" + unit(id) + ")";
+    el("dSub").textContent = fill(t("detailSub"), { src: d.fuente, from: r.historia_desde.slice(0, 4), mean: nf(r.media_historica, dec),
+                                                     min: nf(r.minimo_historico, dec), max: nf(r.maximo_historico, dec) });
+    var data = series(id).filter(function (p) { return p[0] >= "2000-01-01"; });
+    var s = line(name(id), data, C.s1, {});
+    s.markLine = { silent: true, symbol: "none", lineStyle: { color: C.ink3, type: "dashed", width: 1 },
+                   label: { formatter: t("mean"), position: "insideEndTop", color: C.ink3, fontSize: 12 }, data: [{ yAxis: r.media_historica }] };
+    s.markPoint = { symbol: "circle", symbolSize: 10, itemStyle: { color: C.s1, borderColor: "#fff", borderWidth: 2 },
+                    label: { show: true, position: "top", color: C.ink, fontWeight: 600, formatter: function () { return nf(r.valor, dec); } },
+                    data: [{ coord: [ms(r.fecha_ultimo_dato), r.valor] }] };
+    var o = base({ legend: false });
+    o.xAxis = timeAxis(); o.yAxis = valAxis(); o.series = [s];
+    o.tooltip.formatter = lineTooltip(d.frecuencia, dec, unit(id));
+    draw("cDetail", o);
+  }
+
+  /* ---------------------------------------------------------- banks vs EU */
+  function renderBanks() {
+    var avail = BANK_IND.filter(function (id) { return DIM[id] && D.series[id + "|ES"]; });
+    if (avail.indexOf(state.bank) < 0) state.bank = avail[0];
+    el("bankChips").setAttribute("aria-label", t("sec").banks);
+    el("bankChips").innerHTML = avail.map(function (id) {
+      return '<button type="button" data-id="' + id + '" aria-pressed="' + (id === state.bank) + '">' + esc(name(id)) + "</button>";
+    }).join("");
+    el("bankChips").querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () { state.bank = b.dataset.id; renderBanks(); });
+    });
+    var id = state.bank, dec = decOf(id), u = unit(id), worse = DIM[id].mayor_es_peor > 0;
+    el("bankTitle").textContent = name(id);
+    el("bankSub").textContent = u + ". " + (lang === "es" ? "Trimestral. España y zona del euro destacadas." : "Quarterly. Spain and the euro area highlighted.");
+    var defs = EU_AREAS.filter(function (a) { return D.series[id + "|" + a]; }).map(function (a) {
+      var col = a === "ES" ? C.s1 : a === "U2" ? C.s2 : C.muted;
+      return { name: areaName(a), data: series(id, a), color: col, width: a === "ES" || a === "U2" ? 2.5 : 1.5, z: a === "ES" ? 5 : a === "U2" ? 4 : 1, focus: true };
+    });
+    simpleLines("cBank", defs, { freq: "T", dec: dec, unit: u });
+
+    var latest = EU_AREAS.map(function (a) { var s = D.series[id + "|" + a]; return s && s.length ? { a: a, v: s[s.length - 1][1], d: s[s.length - 1][0] } : null; })
+                         .filter(Boolean).sort(function (x, y) { return x.v - y.v; });
+    el("rankTitle").textContent = t("rankH");
+    el("rankSub").textContent = u + (latest.length ? ", " + period(latest[0].d, "T") : "") + ". " + (worse ? t("higherWorse") : t("higherBetter"));
+    var o = base({ legend: false, right: 48 });
+    o.tooltip = Object.assign(o.tooltip, { trigger: "item", formatter: function (p) { return "<b>" + esc(p.name) + "</b>: " + nf(p.value, dec) + " " + esc(u); } });
+    o.xAxis = valAxis(u, { scale: false });
+    o.yAxis = { type: "category", data: latest.map(function (x) { return areaName(x.a); }), axisTick: { show: false }, axisLine: { show: false },
+                axisLabel: { color: C.ink2, fontSize: 13 } };
+    o.series = [{ type: "bar", barWidth: 16, data: latest.map(function (x) {
+      return { value: x.v, itemStyle: { color: x.a === "ES" ? C.s1 : x.a === "U2" ? C.s2 : C.muted, borderRadius: x.v >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] } };
+    }), label: { show: true, position: "right", color: C.ink2, fontSize: 12, formatter: function (p) { return nf(p.value, dec); } } }];
+    draw("cRank", o);
+  }
+
+  /* ------------------------------------------------------- credit quality */
+  function renderCredit() {
+    simpleLines("cNpl", [{ name: name("morosidad_total"), data: series("morosidad_total"), color: C.s1 }], { freq: "M", dec: 2, unit: "%", legend: false });
+    simpleLines("cPurpose", [
+      { name: name("morosidad_vivienda"), data: series("morosidad_vivienda"), color: C.s1 },
+      { name: name("morosidad_consumo"), data: series("morosidad_consumo"), color: C.s2 },
+      { name: name("morosidad_productivo"), data: series("morosidad_productivo"), color: C.s3 }
+    ], { freq: "T", dec: 1, unit: "%" });
+
+    var rows = SECTORS.filter(function (id) { return D.series[id + "|ES"]; }).map(function (id) {
+      var s = series(id), last = s[s.length - 1], max = Math.max.apply(null, s.map(function (p) { return p[1]; }));
+      return { id: id, v: last[1], d: last[0], max: max };
+    }).sort(function (a, b) { return a.v - b.v; });
+    var o = base({ right: 40 });
+    o.tooltip = Object.assign(o.tooltip, { trigger: "axis", axisPointer: { type: "shadow" }, formatter: function (ps) {
+      return "<b>" + esc(ps[0].name) + "</b><br>" + ps.map(function (p) { return p.marker + esc(p.seriesName) + ": <b>" + nf(p.value, 1) + "</b> %"; }).join("<br>");
+    } });
+    o.xAxis = valAxis("%", { scale: false });
+    o.yAxis = { type: "category", data: rows.map(function (r) { return shortSector(r.id); }), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: C.ink2, fontSize: 13 } };
+    o.series = [
+      { name: t("latest"), type: "bar", barWidth: 9, barGap: "30%", itemStyle: { color: C.s1, borderRadius: [0, 4, 4, 0] }, data: rows.map(function (r) { return r.v; }),
+        label: { show: true, position: "right", color: C.ink, fontSize: 12, formatter: function (p) { return nf(p.value, 1); } } },
+      { name: t("peak"), type: "bar", barWidth: 9, itemStyle: { color: "#c9d3cc", borderRadius: [0, 4, 4, 0] }, data: rows.map(function (r) { return r.max; }) }
+    ];
+    draw("cSector", o);
+  }
+  function shortSector(id) {
+    var n = name(id);
+    return n.replace(/^Morosidad:?\s*/i, "").replace(/^Tasa de morosidad[^,:]*[,:]?\s*/i, "").replace(/^NPL ratio:?\s*/i, "").replace(/^NPL ratio,?\s*/i, "")
+            .replace(/^\w/, function (c) { return c.toUpperCase(); });
+  }
+
+  /* ------------------------------------------------------------- debt */
+  function renderDebt() {
+    simpleLines("cDebt", [
+      { name: name("deuda_hogares_pib"), data: series("deuda_hogares_pib"), color: C.s1 },
+      { name: name("deuda_empresas_pib"), data: series("deuda_empresas_pib"), color: C.s2 }
+    ], { freq: "T", dec: 1, unit: "%" });
+    simpleLines("cGrowth", [
+      { name: name("cred_hogares_tva"), data: series("cred_hogares_tva"), color: C.s1 },
+      { name: name("cred_empresas_tva"), data: series("cred_empresas_tva"), color: C.s2 }
+    ], { freq: "M", dec: 1, unit: "%", zero: true });
+    simpleLines("cRates", [
+      { name: name("tipo_vivienda"), data: series("tipo_vivienda"), color: C.s1 },
+      { name: name("tipo_consumo"), data: series("tipo_consumo"), color: C.s2 },
+      { name: name("tipo_empresas"), data: series("tipo_empresas"), color: C.s3 },
+      { name: name("euribor_12m"), data: series("euribor_12m").filter(function (p) { return p[0] >= "2003-01-01"; }), color: C.s4 }
+    ], { freq: "M", dec: 2, unit: "%", zero: true });
+  }
+
+  /* ------------------------------------------------------------- cycle */
+  function renderCycle() {
+    simpleLines("cRatio", [
+      { name: name("credito_privado_pib"), data: series("credito_privado_pib"), color: C.s1 },
+      { name: name("credito_pib_tendencia"), data: series("credito_pib_tendencia"), color: C.ink3, dash: "dashed", width: 1.5 }
+    ], { freq: "T", dec: 1, unit: "%" });
+    var g = series("brecha_credito_pib");
+    var o = base({ legend: false });
+    o.xAxis = timeAxis(); o.yAxis = valAxis("pp");
+    o.tooltip.formatter = lineTooltip("T", 1, "pp");
+    o.series = [{ type: "bar", name: name("brecha_credito_pib"), barWidth: "70%",
+      data: g.map(function (p) { return { value: [ms(p[0]), p[1]], itemStyle: { color: p[1] >= 0 ? C.pos : C.neg } }; }),
+      markLine: { silent: true, symbol: "none", lineStyle: { color: C.ink3, type: "dashed", width: 1 },
+                  label: { position: "insideStartTop", color: C.ink3, fontSize: 11, formatter: function (p) { return p.value + " pp"; } },
+                  data: [{ yAxis: 2 }, { yAxis: 10 }] } }];
+    draw("cGap", o);
+  }
+
+  /* ------------------------------------------------------------ housing */
+  function renderHousing() {
+    simpleLines("cHp", [{ name: name("precio_vivienda_tva"), data: series("precio_vivienda_tva"), color: C.s1 }], { freq: "T", dec: 1, unit: "%", zero: true, legend: false });
+    var regs = D.areas.filter(function (a) { return a.tipo_area !== "pais"; }).map(function (a) {
+      var s = D.series["precio_vivienda_region_tva|" + a.area]; return s && s.length ? { a: a.area, v: s[s.length - 1][1], d: s[s.length - 1][0] } : null;
+    }).filter(Boolean).sort(function (x, y) { return x.v - y.v; });
+    if (!regs.length) return;
+    var d = regs[0].d, nat = series("precio_vivienda_tva").filter(function (p) { return p[0] === d; })[0];
+    el("regionSub").textContent = fill(t("regionSub"), { d: period(d, "T") });
+    var o = base({ legend: false, right: 40 });
+    o.tooltip = Object.assign(o.tooltip, { trigger: "item", formatter: function (p) { return "<b>" + esc(p.name) + "</b>: " + nf(p.value, 1) + " %"; } });
+    o.xAxis = valAxis("%", { scale: false });
+    o.yAxis = { type: "category", data: regs.map(function (r) { return areaName(r.a); }), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: C.ink2, fontSize: 12 } };
+    o.series = [{ type: "bar", barWidth: 10, data: regs.map(function (r) { return { value: r.v, itemStyle: { color: C.s1, borderRadius: r.v >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] } }; }),
+      label: { show: true, position: "right", color: C.ink2, fontSize: 11, formatter: function (p) { return nf(p.value, 1); } },
+      markLine: nat ? { silent: true, symbol: "none", lineStyle: { color: C.ink, type: "dashed", width: 1 },
+                        label: { formatter: t("spain") + " " + nf(nat[1], 1), color: C.ink, fontSize: 12, position: "end" }, data: [{ xAxis: nat[1] }] } : undefined }];
+    draw("cRegion", o);
+  }
+
+  /* ------------------------------------------------------------- stress */
+  var PRESETS = { base: [0, 0, 0], adv: [3, 1.5, -3], sev: [6, 3, -6] };
+  function logit(p) { return Math.log(p / (1 - p)); }
+  function logistic(x) { return 1 / (1 + Math.exp(-x)); }
+  function model() {
+    var c = D.modelo && D.modelo.coeficientes; if (!c || !c.length) return null;
+    var by = {}; c.forEach(function (r) { by[r.variable] = r.coeficiente; });
+    var r = Object.assign({}, c[0]);
+    if (r.penultima_morosidad == null) {               // versiones antiguas del JSON
+      var aj = D.modelo.ajuste; r.penultima_morosidad = aj[aj.length - 2].observado;
+    }
+    if (r.penultimo_tipo == null) {
+      var q = r.ultimo_trimestre, y = +q.slice(0, 4), n = +q.slice(-1) - 1; if (n < 1) { n = 4; y--; }
+      var ms0 = (n - 1) * 3 + 1, vals = series("euribor_12m").filter(function (p) {
+        var py = +p[0].slice(0, 4), pm = +p[0].slice(5, 7); return py === y && pm >= ms0 && pm < ms0 + 3; }).map(function (p) { return p[1]; });
+      r.penultimo_tipo = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : r.ultimo_tipo;
+    }
+    return { b: [by.constante, by.d_logit_morosidad_t1, by.d_paro_t, by.d_tipo_t1, by.pib_t1], r: r };
+  }
+  function project(M, shock) {
+    var r = M.r, b = M.b, lm = logit(r.ultima_morosidad / 100), dlm = lm - logit(r.penultima_morosidad / 100);
+    var f = function (k) { return Math.min(Math.max(k, 0), 4) / 4; }, out = [];
+    for (var k = 1; k <= 8; k++) {
+      var dParo = shock[0] * (f(k) - f(k - 1));
+      var dTipo = k >= 2 ? shock[1] * (f(k - 1) - f(k - 2)) : r.ultimo_tipo - r.penultimo_tipo;
+      var pib = r.ultimo_pib + shock[2] * f(k - 1);
+      dlm = b[0] + b[1] * dlm + b[2] * dParo + b[3] * dTipo + b[4] * pib;
+      lm += dlm; out.push(logistic(lm) * 100);
+    }
+    return out;
+  }
+  function qDates(last, n) {
+    var y = +last.slice(0, 4), m = +last.slice(5, 7), res = [];
+    for (var k = 1; k <= n; k++) { m += 3; if (m > 12) { m -= 12; y++; } res.push(y + "-" + String(m).padStart(2, "0") + "-01"); }
+    return res;
+  }
+  function renderStress() {
+    var M = model();
+    if (!M) { el("stress").style.display = "none"; return; }
+    el("presets").innerHTML = [["base", "presetBase"], ["adv", "presetAdv"], ["sev", "presetSev"]].map(function (p) {
+      return '<button type="button" data-p="' + p[0] + '">' + t(p[1]) + "</button>"; }).join("");
+    el("presets").querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () { var v = PRESETS[b.dataset.p]; el("sParo").value = v[0]; el("sTipo").value = v[1]; el("sPib").value = v[2]; updateSim(); });
+    });
+    ["sParo", "sTipo", "sPib"].forEach(function (id) { el(id).oninput = updateSim; });
+    var c = D.modelo.coeficientes;
+    el("coefTable").innerHTML = "<table><thead><tr>" + t("coefCols").map(function (h, i) { return "<th" + (i ? ' class="r"' : "") + ">" + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      c.map(function (r) { return "<tr><td>" + esc(r["variable_" + lang]) + '</td><td class="r num">' + nf(r.coeficiente, 4) + '</td><td class="r num">' + nf(r.error_estandar_hac, 4) +
+        '</td><td class="r num">' + nf(r.t, 2) + '</td><td class="r num">' + nf(r.p_valor, 3) + "</td></tr>"; }).join("") + "</tbody></table>";
+    el("coefNote").textContent = fill(t("coefNote"), { s: c[0].muestra, n: c[0].observaciones, r2: nf(c[0].r2, 2) });
+    updateSim();
+  }
+  function updateSim() {
+    var M = model(); if (!M) return;
+    var sh = [+el("sParo").value, +el("sTipo").value, +el("sPib").value];
+    el("oParo").textContent = signed(sh[0], 1) + " pp";
+    el("oTipo").textContent = signed(sh[1] * 100, 0) + " bp";
+    el("oPib").textContent = signed(sh[2], 1) + " pp";
+    var obs = D.modelo.ajuste.filter(function (r) { return r.fecha >= "2014-01-01"; });
+    var last = obs[obs.length - 1].fecha, fut = qDates(last, 8), lastV = M.r.ultima_morosidad;
+    var path = function (sh) { return [[last, lastV]].concat(project(M, sh).map(function (v, i) { return [fut[i], v]; })); };
+    var mine = path(sh);
+    el("simBig").textContent = nf(mine[8][1], 1) + " %";
+    el("simTxt").textContent = fill(t("simTxt"), { q: period(fut[7], "T"), now: nf(lastV, 1) + " %" });
+    var endLab = function (p) { return p.seriesName; };
+    simpleLines("cStress", [
+      { name: t("observed"), data: obs.map(function (r) { return [r.fecha, r.observado]; }), color: C.ink, width: 2 },
+      { name: t("scBase"), data: path(PRESETS.base), color: C.ord1, width: 2 },
+      { name: t("scAdv"), data: path(PRESETS.adv), color: C.ord2, width: 2 },
+      { name: t("scSev"), data: path(PRESETS.sev), color: C.ord3, width: 2 },
+      { name: t("scYours"), data: mine, color: C.s2, width: 2.5, dash: "dashed", z: 6 }
+    ], { freq: "T", dec: 2, unit: "%", right: 30 });
+  }
+
+  /* ---------------------------------------------------------- page text */
+  function renderText() {
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    document.querySelectorAll("[data-t]").forEach(function (n) { n.textContent = t(n.dataset.t); });
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === lang); });
+    var secs = t("sec");
+    el("secnav").innerHTML = Object.keys(secs).filter(function (k) { return el(k) && el(k).style.display !== "none"; })
+      .map(function (k) { return '<li><a href="#' + k + '" data-s="' + k + '">' + secs[k] + "</a></li>"; }).join("");
+    el("methodBody").innerHTML = t("method").map(function (m) { return "<div><h3>" + m[0] + "</h3><p>" + m[1] + "</p></div>"; }).join("");
+    if (!D) return;
+    var high = D.radar.filter(function (r) { return r.nivel === "alto"; }), mid = D.radar.filter(function (r) { return r.nivel === "medio"; });
+    var list = high.map(function (r) { return name(r.indicador_id); });
+    var joined = list.join("; ");
+    el("verdict").innerHTML = high.length
+      ? fill(t("verdictSome"), { k: "<b>" + high.length + "</b>", n: D.radar.length, list: esc(joined || "") })
+      : fill(t("verdictNone"), { n: D.radar.length, m: mid.length });
+    el("stamp").textContent = fill(t("stamp"), { d: longDate(D.generado) });
+    el("demo").style.display = D.demo ? "block" : "none";
+  }
+
+  function renderAll() {
+    renderText();
+    if (!D) return;
+    renderRadar(); renderBanks(); renderCredit(); renderDebt(); renderCycle(); renderHousing(); renderStress();
+    renderText();
+    spy();
+  }
+
+  /* ------------------------------------------------------ section spy */
+  var observer;
+  function spy() {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        document.querySelectorAll("#secnav a").forEach(function (a) { a.classList.toggle("on", a.dataset.s === e.target.id); });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    document.querySelectorAll("main section").forEach(function (s) { observer.observe(s); });
+  }
+
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem("radar-lang", l); } catch (e) {}
+    var u = new URL(location.href); u.searchParams.set("lang", l); history.replaceState(null, "", u);
+    renderAll();
+  }
+
+  /* --------------------------------------------------------------- init */
+  (function init() {
+    var q = new URLSearchParams(location.search).get("lang"), saved = null;
+    try { saved = localStorage.getItem("radar-lang"); } catch (e) {}
+    lang = q || saved || ((navigator.language || "en").slice(0, 2) === "es" ? "es" : "en");
+    if (!T[lang]) lang = "en";
+    el("year").textContent = new Date().getFullYear();
+    document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.lang); }); });
+    renderText();
+    var cfg = window.RADAR_CONFIG || {};
+    function getJSON(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+    var local = function () { return getJSON("datos_web.json"); };
+    var src = window.RADAR_DATA ? Promise.resolve(window.RADAR_DATA)
+      : cfg.driveApiKey && cfg.driveFileId
+        ? getJSON("https://www.googleapis.com/drive/v3/files/" + cfg.driveFileId + "?alt=media&key=" + cfg.driveApiKey).catch(local)
+        : local();
+    src.then(function (data) {
+      D = data;
+      D.indicadores.forEach(function (d) { DIM[d.indicador_id] = d; });
+      D.areas.forEach(function (a) { AREA[a.area] = a; });
+      renderAll();
+    }, function () {
+      el("main").innerHTML = '<div class="wrap" style="padding-top:40px"><p class="error">' + t("loadErr") + "</p></div>";
+    });
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { Object.keys(charts).forEach(function (k) { charts[k].resize(); }); }, 150); });
+  })();
+})();
+</script>
+</body>
+</html>

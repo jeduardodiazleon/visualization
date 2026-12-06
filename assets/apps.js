@@ -11,6 +11,21 @@
 */
 window.APPS = [
   {
+    id: "spain-financial-radar",
+    title: "Spain Financial Stability Radar",
+    summary:
+      "Where risks to the Spanish financial system are building up: banks against Europe, credit quality, household and corporate debt, the credit-to-GDP gap, housing and an NPL stress-scenario simulator. Bilingual (English / Spanish).",
+    page: "spain-financial-radar/",
+    thumbnail: "assets/thumbs/spain-financial-radar.jpg",
+    status: "draft",
+    tool: "Python + ECharts",
+    source: "Banco de España, ECB",
+    coverage: "2003 to latest quarter",
+    refresh: "Quarterly",
+    pages: ["Radar", "Banks vs Europe", "Credit quality", "Households & firms", "Credit cycle", "Housing", "Scenarios"],
+    topics: ["Finance", "Financial stability", "Spain"],
+  },
+  {
     id: "coopac-financial-system",
     title: "Coopac Financial System",
     summary:
