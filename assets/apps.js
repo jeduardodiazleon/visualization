@@ -17,7 +17,7 @@ window.APPS = [
       "Where risks to the Spanish financial system are building up: banks against Europe, credit quality, household and corporate debt, the credit-to-GDP gap, housing and an NPL stress-scenario simulator. Bilingual (English / Spanish).",
     page: "spain-financial-radar/",
     thumbnail: "assets/thumbs/spain-financial-radar.jpg",
-    status: "draft",
+    status: "live",
     tool: "Python + ECharts",
     source: "Banco de España, ECB",
     coverage: "2003 to latest quarter",
